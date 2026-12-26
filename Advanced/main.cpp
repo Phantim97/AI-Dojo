@@ -59,21 +59,18 @@ void gan_main()
 			images = batch.data.reshape({ batch_size, -1 }).to(device);
 
 			torch::Tensor real_labels = torch::ones({ batch_size, 1 }).to(device);
-			torch::Tensor fake_labels = torch::zeros({ batch_size, 1 }).to(device);
 
 			//discrim training
 
-			torch::Tensor outputs = gan.Discriminator->forward(images);
-			torch::Tensor d_loss_real = torch::nn::functional::cross_entropy(outputs, real_labels);
-			double real_score = outputs.mean().item<double>();
+			const torch::Tensor real_outputs = gan.Discriminator->forward(images);
+			double real_score = real_outputs.mean().item<double>();
 
 			torch::Tensor z = torch::randn({ batch_size, latent_size }).to(device);
 			fake_images = gan.Generator->forward(z);
-			outputs = gan.Discriminator->forward(fake_images);
-			torch::Tensor d_loss_fake = torch::nn::functional::binary_cross_entropy(outputs, fake_labels);
-			double fake_score = outputs.mean().item<double>();
+			const torch::Tensor fake_outputs = gan.Discriminator->forward(fake_images);
+			double fake_score = fake_outputs.mean().item<double>();
 
-			torch::Tensor d_loss = d_loss_real - d_loss_fake;
+			torch::Tensor d_loss = discriminator_loss(real_outputs, fake_outputs);
 
 			//Backward pass and optimize
 			d_optimizer.zero_grad();
@@ -85,7 +82,7 @@ void gan_main()
 			//Compute loss with fake images
 			z = torch::randn({ batch_size, latent_size }).to(device);
 			fake_images = gan.Generator->forward(z);
-			outputs = gan.Discriminator->forward(fake_images);
+			torch::Tensor outputs = gan.Discriminator->forward(fake_images);
 
 			//Generator trained to maximize log(D(G(z)) instead of minimizing log(1 - D(G(z))
 			torch::Tensor g_loss = torch::nn::functional::binary_cross_entropy(outputs, real_labels);
