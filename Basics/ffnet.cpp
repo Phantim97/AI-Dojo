@@ -10,8 +10,8 @@ private:
 public:
 	NeuralNet(int64_t input_size, int64_t hidden_size, int64_t num_classes)
 	{
-		register_module("fc1", torch::nn::Linear(input_size, hidden_size));
-		register_module("fc2", torch::nn::Linear(hidden_size, num_classes));
+		fc1 = register_module("fc1", torch::nn::Linear(input_size, hidden_size));
+		fc2 = register_module("fc2", torch::nn::Linear(hidden_size, num_classes));
 	}
 
 	torch::Tensor forward(torch::Tensor x)
@@ -91,10 +91,11 @@ void ffnet()
 			//Backprop and optimize
 			optimizer.zero_grad();
 			loss.backward();
+			optimizer.step();
 		}
 
 		const double sample_mean_loss = running_loss / num_train_samples;
-		const double accuracy = num_correct / num_train_samples;
+		const double accuracy = static_cast<double>(num_correct) / num_train_samples;
 
 		std::cout << "Epoch[" << (epoch + 1) << "/" << num_epochs << "], Trainset loss: " << sample_mean_loss << ", Accuracy: " << accuracy << '\n';
 	}
@@ -127,7 +128,7 @@ void ffnet()
 
 	std::cout << "Testing finished\n";
 
-	const double test_accuracy = num_correct / num_test_sampels;
+	const double test_accuracy = static_cast<double>(num_correct) / num_test_sampels;
 	const double test_sample_mean_loss = running_loss / num_test_sampels;
 
 	std::cout << "Testnet - Loss: " << test_sample_mean_loss << ", Accuracy: " << test_accuracy << '\n';
