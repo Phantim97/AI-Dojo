@@ -25,8 +25,8 @@ struct ConvNet : torch::nn::Module
 
 	torch::nn::Sequential layer3
 	{
-		torch::nn::Conv2d(torch::nn::Conv2dOptions(16,32,3).stride(1)),
-		torch::nn::BatchNorm2d(32),
+		torch::nn::Conv2d(torch::nn::Conv2dOptions(32, 64, 3).stride(1)),
+		torch::nn::BatchNorm2d(64),
 		torch::nn::ReLU(),
 		torch::nn::MaxPool2d(torch::nn::MaxPool2dOptions(2).stride(2))
 	};
